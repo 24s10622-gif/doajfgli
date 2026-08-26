@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>용돈 & 가계부 매니저</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', '맑은 고딕', sans-serif; }
+        body { background-color: #f5f7fa; color: #333; padding: 20px; max-width: 900px; margin: 0 auto; }
+        
+        h1 { text-align: center; margin-bottom: 20px; color: #2c3e50; }
+        
+        /* 대시보드 */
+        .dashboard { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .card { flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card h3 { font-size: 16px; color: #7f8c8d; margin-bottom: 10px; }
+        .card .amount { font-size: 20px; font-weight: bold; }
+        .card .spent { font-size: 14px; color: #e74c3c; margin-top: 5px; }
+        .card .remaining { font-size: 14px; color: #27ae60; margin-top: 2px; }
+
+        /* 입력 폼 */
+        .input-form { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .form-group { flex: 1; min-width: 120px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 12px; color: #7f8c8d; margin-bottom: 4px; }
+        input, select, button { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+        input:focus, select:focus { border-color: #3498db; }
+        
+        button.btn-add { background-color: #3498db; color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button.btn-add:hover { background-color: #2980b9; }
+
+        /* 내역 테이블 */
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 14px; }
+        th { background-color: #f8f9fa; color: #2c3e50; }
+        tr:hover { background-color: #f1f2f6; }
+        .btn-delete { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-delete:hover { background: #c0392b; }
+        .empty-msg { text-align: center; color: #95a5a6; padding: 30px; }
+    </style>
+</head>
+<body>
+
+    <h1>용돈 & 가계부 매니저</h1>
+
+    <!-- 1. 상단 대시보드 -->
+    <div class="dashboard">
+        <div class="card">
+            <h3>A 용돈 (예산 40만)</h3>
+            <div class="spent" id="spentA">사용: 0원</div>
+            <div class="remaining" id="remainA">잔액: 400,000원</div>
+        </div>
+        <div class="card">
+            <h3>B 용돈 (예산 40만)</h3>
+            <div class="spent" id="spentB">사용: 0원</div>
+            <div class="remaining" id="remainB">잔액: 400,000원</div>
+        </div>
+        <div class="card">
+            <h3>공통 생활비 (예산 100만)</h3>
+            <div class="spent" id="spentLiving">사용: 0원</div>
+            <div class="remaining" id="remainLiving">잔액: 1,000,000원</div>
+        </div>
+    </div>
+
+    <!-- 2. 내역 입력 폼 -->
+    <div class="input-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label>날짜</label>
+                <input type="date" id="date">
+            </div>
+            <div class="form-group">
+                <label>출처</label>
+                <select id="type">
+                    <option value="A 용돈">A 용돈</option>
+                    <option value="B 용돈">B 용돈</option>
+                    <option value="공통 생활비">공통 생활비</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>분류</label>
+                <select id="category">
+                    <option value="식비">식비</option>
+                    <option value="교통">교통</option>
+                    <option value="쇼핑">쇼핑</option>
+                    <option value="취미">취미</option>
+                    <option value="기타">기타</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>금액(원)</label>
+                <input type="number" id="amount" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>메모</label>
+                <input type="text" id="memo" placeholder="내용 입력">
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+                <button class="btn-add" onclick="addTransaction()">추가하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 내역 리스트 -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>날짜</th>
+                    <th>출처</th>
+                    <th>분류</th>
+                    <th>금액</th>
+                    <th>메모</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody id="transactionList">
+                <!-- 내역이 여기에 추가됨 -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 초기 예산 설정
+        const BUDGET = {
+            'A 용돈': 400000,
+            'B 용돈': 400000,
+            '공통 생활비': 1000000
+        };
+
+        // LocalStorage에서 데이터 불러오기
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // 오늘 날짜를 기본값으로 설정
+        document.getElementById('date').value = new Date().toISOString().substring(0, 10);
+
+        // 앱 초기화 실행
+        updateApp();
+
+        // 내역 추가 함수
+        function addTransaction() {
+            const date = document.getElementById('date').value;
+            const type = document.getElementById('type').value;
+            const category = document.getElementById('category').value;
+            const amount = parseInt(document.getElementById('amount').value);
+            const memo = document.getElementById('memo').value;
+
+            if (!date || isNaN(amount) || amount <= 0) {
+                alert('날짜와 올바른 금액을 입력해 주세요.');
+                return;
+            }
+
+            const item = { id: Date.now(), date, type, category, amount, memo };
+            transactions.push(item);
+
+            saveAndRender();
+
+            // 입력 필드 초기화
+            document.getElementById('amount').value = '';
+            document.getElementById('memo').value = '';
+        }
+
+        // 내역 삭제 함수
+        function deleteTransaction(id) {
+            transactions = transactions.filter(item => item.id !== id);
+            saveAndRender();
+        }
+
+        // 저장 및 UI 업데이트
+        function saveAndRender() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            updateApp();
+        }
+
+        function updateApp() {
+            renderDashboard();
+            renderTable();
+        }
+
+        // 대시보드 잔액 계산 및 표시
+        function renderDashboard() {
+            const spent = { 'A 용돈': 0, 'B 용돈': 0, '공통 생활비': 0 };
+
+            transactions.forEach(t => {
+                if (spent[t.type] !== undefined) {
+                    spent[t.type] += t.amount;
+                }
+            });
+
+            // A 용돈
+            document.getElementById('spentA').innerText = `사용: ${spent['A 용돈'].toLocaleString()}원`;
+            document.getElementById('remainA').innerText = `잔액: ${(BUDGET['A 용돈'] - spent['A 용돈']).toLocaleString()}원`;
+
+            // B 용돈
+            document.getElementById('spentB').innerText = `사용: ${spent['B 용돈'].toLocaleString()}원`;
+            document.getElementById('remainB').innerText = `잔액: ${(BUDGET['B 용돈'] - spent['B 용돈']).toLocaleString()}원`;
+
+            // 공통 생활비
+            document.getElementById('spentLiving').innerText = `사용: ${spent['공통 생활비'].toLocaleString()}원`;
+            document.getElementById('remainLiving').innerText = `잔액: ${(BUDGET['공통 생활비'] - spent['공통 생활비']).toLocaleString()}원`;
+        }
+
+        // 내역 테이블 출력
+        function renderTable() {
+            const listEl = document.getElementById('transactionList');
+            listEl.innerHTML = '';
+
+            if (transactions.length === 0) {
+                listEl.innerHTML = `<tr><td colspan="6" class="empty-msg">등록된 지출 내역이 없습니다.</td></tr>`;
+                return;
+            }
+
+            // 최신순 정렬
+            const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${t.date}</td>
+                    <td><b>${t.type}</b></td>
+                    <td>${t.category}</td>
+                    <td>${t.amount.toLocaleString()}원</td>
+                    <td>${t.memo}</td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(${t.id})">삭제</button></td>
+                `;
+                listEl.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
